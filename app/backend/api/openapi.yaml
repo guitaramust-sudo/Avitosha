@@ -138,7 +138,9 @@ paths:
       description: "eventId is idempotent. A newly created favorite generates AD_FAVORITED server-side."
       security: [ { bearerAuth: [] }, { userIdHeader: [] } ]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventRequest' } } } }
-      responses: { '200': { description: Favorite state and game feedback, content: { application/json: { schema: { $ref: '#/components/schemas/MarketplaceActionResponse' } } } } }
+      responses:
+        '200': { description: Favorite state and game feedback, content: { application/json: { schema: { $ref: '#/components/schemas/MarketplaceActionResponse' } } } }
+        '409': { $ref: '#/components/responses/Conflict' }
     delete:
       tags: [marketplace]
       operationId: removeFavorite
@@ -162,7 +164,9 @@ paths:
       description: A user can have one counted view of a listing per UTC day. GET remains read-only. A counted view generates AD_VIEWED server-side.
       security: [ { bearerAuth: [] }, { userIdHeader: [] } ]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventRequest' } } } }
-      responses: { '200': { description: View registration and game feedback, content: { application/json: { schema: { $ref: '#/components/schemas/MarketplaceActionResponse' } } } } }
+      responses:
+        '200': { description: View registration and game feedback, content: { application/json: { schema: { $ref: '#/components/schemas/MarketplaceActionResponse' } } } }
+        '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/listings/{listing_id}/messages:
     parameters: [ { $ref: '#/components/parameters/ListingID' } ]
     get:
@@ -179,7 +183,9 @@ paths:
       description: Repeating the action returns the first stored message. The first contact generates MESSAGE_SENT server-side.
       security: [ { bearerAuth: [] }, { userIdHeader: [] } ]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ContactSellerRequest' } } } }
-      responses: { '201': { description: First-contact result and game feedback, content: { application/json: { schema: { $ref: '#/components/schemas/MarketplaceActionResponse' } } } } }
+      responses:
+        '201': { description: First-contact result and game feedback, content: { application/json: { schema: { $ref: '#/components/schemas/MarketplaceActionResponse' } } } }
+        '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/listings/{listing_id}/purchase:
     parameters: [ { $ref: '#/components/parameters/ListingID' } ]
     post:
@@ -846,7 +852,7 @@ components:
         isDemo: { type: boolean }
         publishedAt: { type: string, format: date-time, nullable: true }
         soldAt: { type: string, format: date-time, nullable: true }
-        photoUrls: { type: array, maxItems: 10, items: { type: string, format: uri } }
+        photoUrls: { type: array, maxItems: 10, items: { type: string, format: uri-reference } }
         quality: { $ref: '#/components/schemas/ListingQuality' }
     ListingWriteRequest:
       type: object
@@ -857,7 +863,7 @@ components:
         title: { type: string, minLength: 1, maxLength: 120, example: Настольная лампа }
         description: { type: string, maxLength: 5000 }
         priceKopecks: { type: integer, format: int64, minimum: 0 }
-        photoUrls: { type: array, maxItems: 10, items: { type: string, format: uri } }
+        photoUrls: { type: array, maxItems: 10, items: { type: string, format: uri-reference } }
         eventId: { type: string, format: uuid }
     PhotoUploadRequest:
       type: object
