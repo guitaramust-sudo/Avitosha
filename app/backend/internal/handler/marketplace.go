@@ -367,6 +367,8 @@ func mapMarketplaceError(err error) (int, string, string) {
 	switch {
 	case errors.Is(err, usecase.ErrInvalidListingInput):
 		return 400, invalidRequestCode, "Listing request is invalid"
+	case errors.Is(err, usecase.ErrEventIDConflict):
+		return http.StatusConflict, "event_id_conflict", "eventId was already used for another action"
 	case errors.Is(err, usecase.ErrListingNotFound):
 		return 404, "listing_not_found", "Listing not found"
 	case errors.Is(err, usecase.ErrListingCategoryNotFound):
